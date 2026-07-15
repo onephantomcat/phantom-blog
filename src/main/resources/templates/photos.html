@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('照片墙 · 幻影的小站')}"></head>
+<body id="top"><nav th:replace="~{fragments/site :: nav('photos')}"></nav>
+<main class="ui container site-main simple-page"><div class="section-heading"><h1>照片墙</h1><span>SMALL MOMENTS, KEPT IN LIGHT</span></div><p class="page-lead">角色、壁纸、旅程和不愿遗忘的片刻，都在这里留下一个坐标。</p>
+  <section class="photo-wall"><article class="photo-card" th:each="photo : ${photos}"><img th:src="${photo.imageUrl}" th:alt="${photo.title}" loading="lazy"><div class="photo-overlay"><p class="eyebrow" th:text="${photo.takenOn ?: 'COLLECTED MEMORY'}">COLLECTED MEMORY</p><h2 th:text="${photo.title}">照片标题</h2><p class="photo-location" th:if="${photo.location}"><i class="map marker alternate icon"></i><span th:text="${photo.location}">地点</span></p><p th:text="${photo.description}">照片描述</p></div></article></section>
+  <div class="ui message" th:if="${#lists.isEmpty(photos)}">照片墙尚未挂上照片。</div>
+</main><footer th:replace="~{fragments/site :: footer}"></footer></body></html>

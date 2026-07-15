@@ -1,0 +1,12 @@
+CREATE TABLE photo_wall_item (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  title VARCHAR(120) NOT NULL,
+  image_url VARCHAR(1000) NOT NULL,
+  location VARCHAR(120) NULL,
+  taken_on DATE NULL,
+  description VARCHAR(500) NOT NULL DEFAULT '',
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  updated_at DATETIME NOT NULL
+);

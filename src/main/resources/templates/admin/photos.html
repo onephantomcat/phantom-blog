@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('照片墙管理 · 幻影的小站')}"></head>
+<body class="admin-body">
+  <nav class="ui borderless menu admin-nav"><div class="ui container">
+    <a class="header item" th:href="@{/admin/posts}">幻影的小站<small>CONTENT MANAGER</small></a>
+    <a class="item" th:href="@{/admin/posts}"><i class="file alternate outline icon"></i>文章</a><a class="item" th:href="@{/admin/categories}"><i class="folder icon"></i>分类</a><a class="item" th:href="@{/admin/tags}"><i class="tags icon"></i>标签</a><a class="item" th:href="@{/admin/links-page}"><i class="linkify icon"></i>友链</a>
+    <a class="active item" th:href="@{/admin/photos}"><i class="images outline icon"></i>照片墙</a><a class="item" th:href="@{/admin/guestbook}"><i class="comments icon"></i>留言审核</a>
+    <div class="right menu"><span class="item" th:text="${username}">phantom</span><a class="item" th:href="@{/admin/logout}">退出</a></div>
+  </div></nav>
+  <main class="ui container admin-main">
+    <div class="admin-heading"><div><p class="eyebrow">PHOTO WALL</p><h1>照片墙管理</h1><p>以图片链接收录喜欢的角色、壁纸与成长片段，并记录时间、地点和文字。</p></div><a class="ui basic olive button" th:href="@{/photos}" target="_blank"><i class="external alternate icon"></i>查看前台</a></div>
+    <div class="ui positive message" th:if="${notice}" th:text="${notice}"></div><div class="ui negative message" th:if="${error}" th:text="${error}"></div>
+    <div class="ui stackable grid">
+      <section class="six wide column"><div class="ui raised segment"><h2 class="ui small header" th:text="${editing == null ? '添加照片' : '编辑照片'}">添加照片</h2>
+        <form class="ui form" method="post" th:if="${editing == null}" th:action="@{/admin/photos}">
+          <div class="field"><label>标题</label><input name="title" maxlength="120" required placeholder="例如：罗德岛的暮色"></div><div class="field"><label>图片链接</label><input type="url" name="imageUrl" maxlength="1000" required placeholder="https://example.com/image.jpg"><small>使用可公开访问的 http/https 图片链接。</small></div><div class="two fields"><div class="field"><label>拍摄 / 收藏日期</label><input type="date" name="takenOn"></div><div class="field"><label>地点</label><input name="location" maxlength="120" placeholder="上海 / 泰拉 / 收藏夹"></div></div><div class="field"><label>描述</label><textarea name="description" maxlength="500" rows="4" placeholder="这张照片的故事……"></textarea></div><div class="two fields"><div class="field"><label>排序</label><input type="number" name="sortOrder" value="0" min="0"></div><div class="field"><label>前台显示</label><div class="ui checkbox"><input type="checkbox" name="enabled" checked><label>启用</label></div></div></div><button class="ui olive button"><i class="plus icon"></i>添加到照片墙</button>
+        </form>
+        <form class="ui form" method="post" th:unless="${editing == null}" th:action="@{/admin/photos/{id}(id=${editing.id})}">
+          <div class="field"><label>标题</label><input name="title" maxlength="120" required th:value="${editing.title}"></div><div class="field"><label>图片链接</label><input type="url" name="imageUrl" maxlength="1000" required th:value="${editing.imageUrl}"></div><div class="two fields"><div class="field"><label>拍摄 / 收藏日期</label><input type="date" name="takenOn" th:value="${editing.takenOn}"></div><div class="field"><label>地点</label><input name="location" maxlength="120" th:value="${editing.location}"></div></div><div class="field"><label>描述</label><textarea name="description" maxlength="500" rows="4" th:text="${editing.description}"></textarea></div><div class="two fields"><div class="field"><label>排序</label><input type="number" name="sortOrder" min="0" th:value="${editing.sortOrder}"></div><div class="field"><label>前台显示</label><div class="ui checkbox"><input type="checkbox" name="enabled" th:checked="${editing.enabled}"><label>启用</label></div></div></div><button class="ui olive button"><i class="save icon"></i>保存修改</button><a class="ui basic button" th:href="@{/admin/photos}">取消</a>
+        </form>
+      </div></section>
+      <section class="ten wide column"><div class="ui raised segment table-wrap"><table class="ui very basic selectable table"><thead><tr><th>预览</th><th>信息</th><th>状态</th><th>操作</th></tr></thead><tbody><tr th:each="photo : ${photos}"><td><img class="admin-photo-thumb" th:src="${photo.imageUrl}" th:alt="${photo.title}"></td><td><b th:text="${photo.title}">标题</b><small class="block-muted"><span th:text="${photo.takenOn ?: '未记录日期'}">日期</span><span th:if="${photo.location}" th:text="${' · ' + photo.location}">地点</span></small><p th:text="${photo.description}">描述</p></td><td><span class="ui tiny label" th:classappend="${photo.enabled} ? 'olive' : 'basic'" th:text="${photo.enabled} ? '显示' : '隐藏'">显示</span></td><td class="collapsing"><a class="ui tiny basic olive button" th:href="@{/admin/photos(edit=${photo.id})}">编辑</a><form class="inline-form" method="post" th:action="@{/admin/photos/{id}/delete(id=${photo.id})}" onsubmit="return confirm('确定删除此照片？')"><button class="ui tiny basic red button">删除</button></form></td></tr></tbody></table><div class="ui message" th:if="${#lists.isEmpty(photos)}">照片墙仍是空的。添加公开图片链接后即可在前台展示。</div></div></section>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/semantic-ui/2.2.4/semantic.min.js"></script><script>$('.ui.checkbox').checkbox();</script>
+</body></html>

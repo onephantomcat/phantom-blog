@@ -1,8 +1,7 @@
 <!doctype html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="head(title)">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title th:text="${title}">幻影的小站</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/semantic-ui/2.2.4/semantic.min.css">
   <link rel="stylesheet" th:href="@{/css/phantom-semantic.css}" href="/css/phantom-semantic.css">
@@ -12,23 +11,19 @@
   <link rel="stylesheet" th:href="@{/css/markdown.css}" href="/css/markdown.css">
 </head>
 <body>
-<nav th:fragment="nav(active)" class="ui borderless fixed menu site-nav">
-  <div class="ui container">
-    <a class="header item site-brand" th:href="@{/}">幻影的小站 <span>PHANTOM ARCHIVE</span></a>
-    <a class="item" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}"><i class="home icon"></i>入口</a>
-    <a class="item" th:classappend="${active == 'articles'} ? 'active'" th:href="@{/articles}"><i class="newspaper outline icon"></i>文章</a>
-    <a class="item" th:classappend="${active == 'archives'} ? 'active'" th:href="@{/archives}"><i class="clock outline icon"></i>归档</a>
-    <a class="item" th:classappend="${active == 'games'} ? 'active'" th:href="@{/games}"><i class="gamepad icon"></i>游戏档案</a>
-    <a class="item" th:classappend="${active == 'music'} ? 'active'" th:href="@{/music}"><i class="music icon"></i>音乐盒</a>
-    <a class="item" th:classappend="${active == 'guestbook'} ? 'active'" th:href="@{/guestbook}"><i class="book icon"></i>留言板</a>
-    <a class="item" th:classappend="${active == 'about'} ? 'active'" th:href="@{/about}"><i class="info circle icon"></i>关于</a>
-    <div class="right menu"><a class="item" th:href="@{/admin}"><i class="lock icon"></i>管理</a></div>
-  </div>
-</nav>
-<footer th:fragment="footer" class="site-footer">
-  <div class="ui container"><div><b>幻影的小站</b><span>记录游戏、音乐与值得重看的时刻。</span></div><a href="#top">回到顶部 <i class="arrow up icon"></i></a></div>
-  <div th:replace="~{fragments/site :: effects}"></div>
-</footer>
+<nav th:fragment="nav(active)" class="ui borderless fixed menu site-nav"><div class="ui container">
+  <a class="header item site-brand" th:href="@{/}">幻影的小站<span>PHANTOM ARCHIVE</span></a>
+  <a class="item" th:classappend="${active == 'home'} ? 'active'" th:href="@{/}"><i class="home icon"></i>入口</a>
+  <a class="item" th:classappend="${active == 'articles'} ? 'active'" th:href="@{/articles}"><i class="newspaper outline icon"></i>文章</a>
+  <a class="item" th:classappend="${active == 'archives'} ? 'active'" th:href="@{/archives}"><i class="clock outline icon"></i>归档</a>
+  <a class="item" th:classappend="${active == 'games'} ? 'active'" th:href="@{/games}"><i class="gamepad icon"></i>游戏</a>
+  <a class="item" th:classappend="${active == 'music'} ? 'active'" th:href="@{/music}"><i class="music icon"></i>音乐</a>
+  <a class="item" th:classappend="${active == 'links'} ? 'active'" th:href="@{/links}"><i class="linkify icon"></i>友链</a>
+  <a class="item" th:classappend="${active == 'photos'} ? 'active'" th:href="@{/photos}"><i class="images outline icon"></i>照片墙</a>
+  <a class="item" th:classappend="${active == 'guestbook'} ? 'active'" th:href="@{/guestbook}"><i class="book icon"></i>留言</a>
+  <a class="item" th:classappend="${active == 'about'} ? 'active'" th:href="@{/about}"><i class="info circle icon"></i>关于</a>
+  <div class="right menu"><a class="item" th:href="@{/admin}"><i class="lock icon"></i>管理</a></div>
+</div></nav>
+<footer th:fragment="footer" class="site-footer"><div class="ui container"><div><b>幻影的小站</b><span>记录游戏、音乐与值得重看的时刻。</span></div><a href="#top">回到顶部 <i class="arrow up icon"></i></a></div><div th:replace="~{fragments/site :: effects}"></div></footer>
 <div th:fragment="effects" class="site-effects"><div class="snow-container" aria-hidden="true"></div><script th:src="@{/js/snowfall.js}" src="/js/snowfall.js" defer></script></div>
-</body>
-</html>
+</body></html>

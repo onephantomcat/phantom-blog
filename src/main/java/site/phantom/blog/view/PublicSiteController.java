@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import site.phantom.blog.catalog.MusicTrackRepository;
+import site.phantom.blog.catalog.FriendLinkRepository;
+import site.phantom.blog.catalog.PhotoWallRepository;
 import site.phantom.blog.interaction.GuestbookMessage;
 import site.phantom.blog.interaction.GuestbookRepository;
 import site.phantom.blog.interaction.MessageStatus;
@@ -25,15 +27,17 @@ public class PublicSiteController {
   private final PostService posts;
   private final CategoryRepository categories;
   private final MusicTrackRepository tracks;
+  private final FriendLinkRepository links;
+  private final PhotoWallRepository photos;
   private final GuestbookRepository messages;
   private final MarkdownRenderer markdown;
 
-  public PublicSiteController(PostService posts, CategoryRepository categories, MusicTrackRepository tracks, GuestbookRepository messages, MarkdownRenderer markdown) {
-    this.posts = posts; this.categories = categories; this.tracks = tracks; this.messages = messages; this.markdown = markdown;
+  public PublicSiteController(PostService posts, CategoryRepository categories, MusicTrackRepository tracks, FriendLinkRepository links, PhotoWallRepository photos, GuestbookRepository messages, MarkdownRenderer markdown) {
+    this.posts = posts; this.categories = categories; this.tracks = tracks; this.links = links; this.photos = photos; this.messages = messages; this.markdown = markdown;
   }
 
   @GetMapping("/")
-  String landing() { return "landing"; }
+  String landing(Model model) { common(model); model.addAttribute("trackCount", tracks.findByEnabledTrueOrderBySortOrderAscIdAsc().size()); return "landing"; }
 
   @GetMapping("/articles")
   String home(@RequestParam(required = false) String q, @RequestParam(required = false) String category, Model model) {
@@ -59,6 +63,12 @@ public class PublicSiteController {
   @GetMapping("/music")
   String music(Model model) { common(model); model.addAttribute("tracks", tracks.findByEnabledTrueOrderBySortOrderAscIdAsc()); return "music"; }
 
+  @GetMapping("/links")
+  String links(Model model) { common(model); model.addAttribute("links", links.findByEnabledTrueOrderBySortOrderAscIdAsc()); return "links"; }
+
+  @GetMapping("/photos")
+  String photos(Model model) { common(model); model.addAttribute("photos", photos.findByEnabledTrueOrderBySortOrderAscIdAsc()); return "photos"; }
+
   @GetMapping("/guestbook")
   String guestbook(Model model) { common(model); model.addAttribute("messages", messages.findByStatusOrderByCreatedAtDesc(MessageStatus.APPROVED, PageRequest.of(0, 30, Sort.by(Sort.Direction.DESC, "createdAt"))).getContent()); return "guestbook"; }
 
@@ -75,5 +85,6 @@ public class PublicSiteController {
   private void common(Model model) {
     List<PostDtos.PostView> recent = posts.publicList(1, 5, null, null, null).items();
     model.addAttribute("categories", categories.findAll()); model.addAttribute("recentPosts", recent);
+    model.addAttribute("links", links.findByEnabledTrueOrderBySortOrderAscIdAsc());
   }
 }

@@ -1,225 +1,27 @@
 <!doctype html>
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
-  <head th:replace="~{fragments/site :: head('友链管理 · 幻影的小站')}"></head>
-  <body class="admin-body">
-    <nav class="ui borderless menu admin-nav">
-      <div class="ui container">
-        <a class="header item" th:href="@{/admin/posts}"
-          >幻影的小站 <small>CONTENT MANAGER</small></a
-        ><a class="item" th:href="@{/admin/posts}"
-          ><i class="file alternate outline icon"></i>文章管理</a
-        ><a class="item" th:href="@{/admin/categories}"
-          ><i class="folder icon"></i>分类管理</a
-        ><a class="item" th:href="@{/admin/tags}"
-          ><i class="tags icon"></i>标签管理</a
-        ><a class="active item" th:href="@{/admin/links-page}"
-          ><i class="linkify icon"></i>友链管理</a
-        ><a class="item" th:href="@{/admin/music-page}"
-          ><i class="music icon"></i>音乐管理</a
-        ><a class="item" th:href="@{/admin/guestbook}"
-          ><i class="comments icon"></i>留言审核</a
-        >
-        <div class="right menu">
-          <span class="item" th:text="${username}">phantom</span
-          ><a class="item" th:href="@{/admin/logout}">退出</a>
-        </div>
-      </div>
-    </nav>
-    <main class="ui container admin-main">
-      <div class="admin-heading">
-        <div>
-          <p class="eyebrow">FRIEND LINKS</p>
-          <h1>友链管理</h1>
-        </div>
-        <button class="ui olive button" onclick="showModal()">
-          <i class="plus icon"></i>新建友链
-        </button>
-      </div>
-      <div class="ui raised segment table-wrap">
-        <table class="ui very basic selectable table">
-          <thead>
-            <tr>
-              <th>名称</th>
-              <th>URL</th>
-              <th>描述</th>
-              <th>启用</th>
-              <th>排序</th>
-              <th style="width: 160px">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr th:each="link : ${links}">
-              <td><b th:text="${link.name}">站点名</b></td>
-              <td>
-                <a th:href="${link.url}" target="_blank" th:text="${link.url}"
-                  >url</a
-                >
-              </td>
-              <td th:text="${link.description}">描述</td>
-              <td>
-                <span
-                  class="ui tiny label"
-                  th:classappend="${link.enabled} ? 'olive' : 'basic'"
-                  th:text="${link.enabled} ? '启用' : '禁用'"
-                  >启用</span
-                >
-              </td>
-              <td th:text="${link.sortOrder}">0</td>
-              <td>
-                <button
-                  class="ui tiny basic olive button"
-                  onclick="editLink(this)"
-                  th:attr="data-id=${link.id},data-name=${link.name},data-url=${link.url},data-avatar=${link.avatarUrl},data-desc=${link.description},data-enabled=${link.enabled},data-sort=${link.sortOrder}"
-                >
-                  <i class="edit icon"></i>编辑</button
-                ><button
-                  class="ui tiny basic red button"
-                  onclick="delLink(this)"
-                  th:attr="data-id=${link.id},data-name=${link.name}"
-                >
-                  <i class="trash icon"></i>删除
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <div class="ui message" th:if="${#lists.isEmpty(links)}">
-          还没有友链，点击右上角新建。
-        </div>
-      </div>
-    </main>
-    <div class="ui small modal" id="linkModal">
-      <div class="header" id="linkModalTitle">新建友链</div>
-      <div class="content">
-        <form class="ui form" id="linkForm">
-          <input type="hidden" id="linkId" />
-          <div class="field">
-            <label>名称</label
-            ><input
-              type="text"
-              id="linkName"
-              maxlength="100"
-              required
-              placeholder="例如：幻影小站"
-            />
-          </div>
-          <div class="field">
-            <label>URL</label
-            ><input
-              type="url"
-              id="linkUrl"
-              maxlength="1000"
-              required
-              placeholder="https://example.com"
-            />
-          </div>
-          <div class="field">
-            <label>头像 URL（可选）</label
-            ><input
-              type="url"
-              id="linkAvatar"
-              maxlength="1000"
-              placeholder="https://example.com/avatar.png"
-            />
-          </div>
-          <div class="field">
-            <label>描述</label
-            ><input
-              type="text"
-              id="linkDesc"
-              maxlength="300"
-              placeholder="简短描述"
-            />
-          </div>
-          <div class="two fields">
-            <div class="field">
-              <label>排序</label
-              ><input type="number" id="linkSort" value="0" min="0" />
-            </div>
-            <div class="field">
-              <label>状态</label
-              ><select class="ui dropdown" id="linkEnabled">
-                <option value="true">启用</option>
-                <option value="false">禁用</option>
-              </select>
-            </div>
-          </div>
+<head th:replace="~{fragments/site :: head('友链管理 · 幻影的小站')}"></head>
+<body class="admin-body">
+  <nav class="ui borderless menu admin-nav"><div class="ui container">
+    <a class="header item" th:href="@{/admin/posts}">幻影的小站<small>CONTENT MANAGER</small></a>
+    <a class="item" th:href="@{/admin/posts}"><i class="file alternate outline icon"></i>文章</a><a class="item" th:href="@{/admin/categories}"><i class="folder icon"></i>分类</a><a class="item" th:href="@{/admin/tags}"><i class="tags icon"></i>标签</a>
+    <a class="active item" th:href="@{/admin/links-page}"><i class="linkify icon"></i>友链</a><a class="item" th:href="@{/admin/photos}"><i class="images outline icon"></i>照片墙</a><a class="item" th:href="@{/admin/guestbook}"><i class="comments icon"></i>留言审核</a>
+    <div class="right menu"><span class="item" th:text="${username}">phantom</span><a class="item" th:href="@{/admin/logout}">退出</a></div>
+  </div></nav>
+  <main class="ui container admin-main">
+    <div class="admin-heading"><div><p class="eyebrow">FRIEND LINKS</p><h1>友链管理</h1><p>收录值得互相交流的站点；可设置展示图片、简介、排序和前台显示状态。</p></div></div>
+    <div class="ui positive message" th:if="${notice}" th:text="${notice}"></div><div class="ui negative message" th:if="${error}" th:text="${error}"></div>
+    <div class="ui stackable grid">
+      <section class="six wide column"><div class="ui raised segment"><h2 class="ui small header" th:text="${editing == null ? '新增友链' : '编辑友链'}">新增友链</h2>
+        <form class="ui form" method="post" th:if="${editing == null}" th:action="@{/admin/links}">
+          <div class="field"><label>站点名称</label><input name="name" maxlength="100" required placeholder="朋友的博客"></div><div class="field"><label>站点链接</label><input type="url" name="url" maxlength="1000" required placeholder="https://example.com"></div><div class="field"><label>展示图片链接（可选）</label><input type="url" name="avatarUrl" maxlength="1000" placeholder="https://example.com/avatar.jpg"></div><div class="field"><label>简介</label><textarea name="description" maxlength="300" rows="3" placeholder="一句话介绍这个站点"></textarea></div><div class="two fields"><div class="field"><label>排序</label><input type="number" name="sortOrder" value="0" min="0"></div><div class="field"><label>前台显示</label><div class="ui checkbox"><input type="checkbox" name="enabled" checked><label>启用</label></div></div></div><button class="ui olive button">保存友链</button>
         </form>
-      </div>
-      <div class="actions">
-        <button class="ui basic button" onclick="$('#linkModal').modal('hide')">
-          取消</button
-        ><button class="ui olive button" onclick="saveLink()">保存</button>
-      </div>
+        <form class="ui form" method="post" th:unless="${editing == null}" th:action="@{/admin/links/{id}(id=${editing.id})}">
+          <div class="field"><label>站点名称</label><input name="name" maxlength="100" required th:value="${editing.name}"></div><div class="field"><label>站点链接</label><input type="url" name="url" maxlength="1000" required th:value="${editing.url}"></div><div class="field"><label>展示图片链接（可选）</label><input type="url" name="avatarUrl" maxlength="1000" th:value="${editing.avatarUrl}"></div><div class="field"><label>简介</label><textarea name="description" maxlength="300" rows="3" th:text="${editing.description}"></textarea></div><div class="two fields"><div class="field"><label>排序</label><input type="number" name="sortOrder" min="0" th:value="${editing.sortOrder}"></div><div class="field"><label>前台显示</label><div class="ui checkbox"><input type="checkbox" name="enabled" th:checked="${editing.enabled}"><label>启用</label></div></div></div><button class="ui olive button">保存修改</button><a class="ui basic button" th:href="@{/admin/links-page}">取消</a>
+        </form>
+      </div></section>
+      <section class="ten wide column"><div class="ui raised segment table-wrap"><table class="ui very basic selectable table"><thead><tr><th>站点</th><th>图片</th><th>简介</th><th>状态</th><th>操作</th></tr></thead><tbody><tr th:each="link : ${links}"><td><a th:href="${link.url}" target="_blank" rel="noreferrer" th:text="${link.name}">站点</a><small class="block-muted" th:text="${link.url}">URL</small></td><td><img class="admin-link-avatar" th:if="${link.avatarUrl}" th:src="${link.avatarUrl}" alt=""><span th:unless="${link.avatarUrl}">—</span></td><td th:text="${link.description}">简介</td><td><span class="ui tiny label" th:classappend="${link.enabled} ? 'olive' : 'basic'" th:text="${link.enabled} ? '显示' : '隐藏'">显示</span></td><td class="collapsing"><a class="ui tiny basic olive button" th:href="@{/admin/links-page(edit=${link.id})}">编辑</a><form class="inline-form" method="post" th:action="@{/admin/links/{id}/delete(id=${link.id})}" onsubmit="return confirm('确定删除此友链？')"><button class="ui tiny basic red button">删除</button></form></td></tr></tbody></table><div class="ui message" th:if="${#lists.isEmpty(links)}">还没有友链。添加后会显示在前台友链页。</div></div></section>
     </div>
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/semantic-ui/2.2.4/semantic.min.js"></script>
-    <script>
-      function showModal() {
-        $("#linkId").val("");
-        $("#linkName").val("");
-        $("#linkUrl").val("");
-        $("#linkAvatar").val("");
-        $("#linkDesc").val("");
-        $("#linkSort").val(0);
-        $("#linkEnabled").val("true");
-        $("#linkModalTitle").text("新建友链");
-        $("#linkModal").modal("show");
-      }
-      function editLink(btn) {
-        var e = $(btn);
-        $("#linkId").val(e.data("id"));
-        $("#linkName").val(e.data("name"));
-        $("#linkUrl").val(e.data("url"));
-        $("#linkAvatar").val(e.data("avatar"));
-        $("#linkDesc").val(e.data("desc"));
-        $("#linkSort").val(e.data("sort"));
-        $("#linkEnabled").val(e.data("enabled") + "");
-        $("#linkModalTitle").text("编辑友链");
-        $("#linkModal").modal("show");
-      }
-      function saveLink() {
-        var id = $("#linkId").val(),
-          d = {
-            name: $("#linkName").val().trim(),
-            url: $("#linkUrl").val().trim(),
-            avatarUrl: $("#linkAvatar").val().trim(),
-            description: $("#linkDesc").val().trim(),
-            sortOrder: parseInt($("#linkSort").val()) || 0,
-            enabled: $("#linkEnabled").val() === "true",
-          };
-        if (!d.name || !d.url) {
-          alert("请填写完整");
-          return;
-        }
-        var url = id ? "/api/v1/admin/links/" + id : "/api/v1/admin/links";
-        $.ajax({
-          url: url,
-          method: id ? "PUT" : "POST",
-          contentType: "application/json",
-          data: JSON.stringify(d),
-          success: function () {
-            location.reload();
-          },
-          error: function (x) {
-            alert("操作失败：" + (x.responseJSON?.message || x.statusText));
-          },
-        });
-      }
-      function delLink(btn) {
-        var e = $(btn);
-        if (!confirm('确定要删除友链"' + e.data("name") + '"吗？')) return;
-        $.ajax({
-          url: "/api/v1/admin/links/" + e.data("id"),
-          method: "DELETE",
-          success: function () {
-            location.reload();
-          },
-          error: function (x) {
-            alert("删除失败：" + (x.responseJSON?.message || x.statusText));
-          },
-        });
-      }
-    </script>
-  </body>
-</html>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/semantic-ui/2.2.4/semantic.min.js"></script><script>$('.ui.checkbox').checkbox();</script>
+</body></html>

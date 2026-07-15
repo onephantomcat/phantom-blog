@@ -1,1 +1,33 @@
-<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments/site :: head('音乐盒 · 幻影的小站')}"></head><body id="top"><nav th:replace="~{fragments/site :: nav('music')}"></nav><main class="ui container site-main simple-page"><div class="section-heading"><h1>音乐盒</h1><span>PLAYLIST · OFFICIAL LISTENING LINKS</span></div><section class="ui raised segment music-panel"><div class="record"><i class="music icon"></i></div><h2>个人播放列表</h2><p class="music-note">收录正版平台入口，点击后在对应平台播放；本站不存储或分发版权音频。</p><div class="ui relaxed divided list"><div class="item" th:each="track : ${tracks}"><i class="play circle outline icon"></i><div class="content"><div class="header" th:text="${track.title}">Minecraft - Volume Alpha</div><div class="description" th:text="${track.artist}">C418</div></div><a th:if="${track.sourceUrl}" class="ui mini basic olive button" th:href="${track.sourceUrl}" target="_blank" rel="noreferrer">前往正版平台</a></div><p th:if="${#lists.isEmpty(tracks)}">播放列表正在整理中。</p></div></section></main><footer th:replace="~{fragments/site :: footer}"></footer></body></html>
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('音乐盒 · 幻影的小站')}"></head>
+<body id="top"><nav th:replace="~{fragments/site :: nav('music')}"></nav>
+<main class="ui container site-main simple-page">
+  <div class="section-heading"><h1>音乐盒</h1><span>PLAYER · LYRICS · PLAYLIST</span></div>
+  <p class="page-lead">内置 APlayer 音乐盒：支持歌词滚动、播放列表循环与随机播放。首次自动播放可能会受浏览器策略限制，点击播放键即可继续。</p>
+  <section class="ui stackable grid music-box-layout"><div class="ten wide column"><div class="ui raised segment player-panel"><div class="player-kicker"><span class="ui olive label">PHANTOM RADIO</span><span>原创合成环境音轨</span></div><div id="phantom-aplayer"></div><p class="player-tip"><i class="info circle icon"></i>播放器中的三段站点主题音轨为页面即时合成；下方“官方收听”链接会前往对应正版平台。</p></div></div>
+  <aside class="six wide column"><div class="ui raised segment music-guide"><p class="eyebrow">NOW PLAYING</p><h2>在阅读之间，留一点声音。</h2><p>播放列表会记住音量和曲目；可使用循环、随机与歌词开关。</p><div class="ui mini statistics"><div class="statistic"><div class="value">3</div><div class="label">主题音轨</div></div><div class="statistic"><div class="value" th:text="${trackCount}">0</div><div class="label">官方歌单</div></div></div></div></aside></section>
+  <section class="official-list"><div class="section-heading"><h2>官方收听入口</h2><span>LICENSED LISTENING LINKS</span></div><div class="ui relaxed divided list"><div class="item" th:each="track : ${tracks}"><i class="music icon"></i><div class="content"><div class="header" th:text="${track.title}">曲目</div><div class="description" th:text="${track.artist}">艺术家</div></div><a th:if="${track.sourceUrl}" class="ui mini basic olive button" th:href="${track.sourceUrl}" target="_blank" rel="noreferrer">前往正版平台</a></div></div><div class="ui message" th:if="${#lists.isEmpty(tracks)}">官方歌单正在整理中。</div></section>
+</main><footer th:replace="~{fragments/site :: footer}"></footer>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css">
+<script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script>
+<script>
+  (function () {
+    function wavUrl(notes, seconds) {
+      var rate = 22050, count = rate * seconds, bytes = new ArrayBuffer(44 + count * 2), view = new DataView(bytes), pos = 0;
+      function text(s) { for (var i = 0; i < s.length; i++) view.setUint8(pos++, s.charCodeAt(i)); }
+      function u32(v) { view.setUint32(pos, v, true); pos += 4; } function u16(v) { view.setUint16(pos, v, true); pos += 2; }
+      text('RIFF'); u32(36 + count * 2); text('WAVEfmt '); u32(16); u16(1); u16(1); u32(rate); u32(rate * 2); u16(2); u16(16); text('data'); u32(count * 2);
+      for (var n = 0; n < count; n++) { var t = n / rate, beat = Math.floor(t * .5) % notes.length, freq = notes[beat]; var fade = Math.min(1, t * 2, (seconds - t) * 2); var sample = (Math.sin(2 * Math.PI * freq * t) * .24 + Math.sin(2 * Math.PI * freq * 2 * t) * .06) * fade; view.setInt16(pos, Math.max(-1, Math.min(1, sample)) * 32767, true); pos += 2; }
+      return URL.createObjectURL(new Blob([bytes], {type: 'audio/wav'}));
+    }
+    var tracks = [
+      {name: 'Moonlit Archive', artist: 'Phantom Radio', url: wavUrl([261.63, 329.63, 392, 329.63], 24), cover: '/images/phantom-moonlit-lake.png', lrc: '[00:00.00]月光落在静默的档案上\n[00:06.00]把喜欢的世界慢慢收好\n[00:12.00]群星与方块仍在远处发亮\n[00:18.00]下一页，继续出发'},
+      {name: 'Rhodes at Dusk', artist: 'Phantom Radio', url: wavUrl([220, 277.18, 329.63, 277.18], 24), cover: '/assets/arknights/kaltsit-e1-official.png', lrc: '[00:00.00]暮色越过罗德岛的甲板\n[00:06.00]风把行动记录翻到下一章\n[00:12.00]在终端微光里停留片刻\n[00:18.00]再向未知的坐标前行'},
+      {name: 'Starlight Circuit', artist: 'Phantom Radio', url: wavUrl([293.66, 369.99, 440, 369.99], 24), cover: '/assets/phantom/minecraft-end-song-world.png', lrc: '[00:00.00]星图在静谧中缓慢旋转\n[00:06.00]节拍越过未完成的世界\n[00:12.00]把每一次探索写入轨道\n[00:18.00]直到新的旋律亮起'}
+    ];
+    var player = new APlayer({container: document.getElementById('phantom-aplayer'), theme: '#74844a', autoplay: true, loop: 'all', order: 'random', preload: 'metadata', volume: .45, mutex: true, lrcType: 1, listFolded: false, listMaxHeight: '270px', audio: tracks});
+    player.on('error', function () { document.querySelector('.player-tip').textContent = '自动播放被浏览器拦截或音频加载失败，请点击播放器中的播放键重试。'; });
+  }());
+</script>
+</body></html>

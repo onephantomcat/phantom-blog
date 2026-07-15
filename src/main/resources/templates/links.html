@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('友链 · 幻影的小站')}"></head>
+<body id="top"><nav th:replace="~{fragments/site :: nav('links')}"></nav>
+<main class="ui container site-main simple-page"><div class="section-heading"><h1>友人帐</h1><span>FRIENDS ON THE SAME ROUTE</span></div><p class="page-lead">这里收录愿意彼此交流的个人站点。点击卡片即可前往对方的博客。</p>
+  <section class="ui three stackable cards friend-grid"><a class="card friend-showcase" th:each="link : ${links}" th:href="${link.url}" target="_blank" rel="noreferrer"><div class="image friend-cover" th:style="${link.avatarUrl} ? 'background-image:url(' + ${link.avatarUrl} + ')' : ''"><span th:unless="${link.avatarUrl}" th:text="${#strings.substring(link.name, 0, 1)}">P</span></div><div class="content"><div class="header" th:text="${link.name}">朋友的站点</div><div class="description" th:text="${link.description}">站点简介</div></div><div class="extra content"><i class="external alternate icon"></i>访问站点</div></a></section>
+  <div class="ui message" th:if="${#lists.isEmpty(links)}">友人帐正在整理中，欢迎日后再来看看。</div>
+</main><footer th:replace="~{fragments/site :: footer}"></footer></body></html>

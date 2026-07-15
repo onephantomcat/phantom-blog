@@ -3,30 +3,15 @@
 <head th:replace="~{fragments/site :: head('幻影的小站 · 月见归途')}"></head>
 <body class="landing-page">
   <main class="landing-stage" style="background-image:linear-gradient(180deg,rgba(7,12,29,.32),rgba(7,12,29,.62)),url('/images/phantom-moonlit-lake.png');">
-    <div class="landing-vignette"></div>
-    <img class="landing-operator" th:src="@{/assets/arknights/kaltsit-e1-official.png}" src="/assets/arknights/kaltsit-e1-official.png" alt="明日方舟凯尔希立绘">
-    <section class="landing-profile" aria-label="幻影的小站入口">
-      <div class="landing-avatar"><img th:src="@{/assets/arknights/rhodes-island-official.png}" src="/assets/arknights/rhodes-island-official.png" alt="罗德岛标识"></div>
-      <p class="landing-name">幻影</p>
-      <div class="landing-socials" aria-label="社交链接">
-        <a class="ui circular icon button" href="https://github.com/onephantomcat" target="_blank" rel="noreferrer" title="GitHub" aria-label="GitHub"><i class="github icon"></i></a>
-        <button class="ui circular icon button qq-trigger" type="button" title="QQ：1323838356" aria-label="QQ"><i class="qq icon"></i></button>
-        <button class="ui circular icon button wechat-trigger" type="button" title="微信：m96360426" aria-label="微信"><i class="weixin icon"></i></button>
-        <a class="ui circular icon button" href="https://space.bilibili.com/527498540?spm_id_from=333.1007.0.0" target="_blank" rel="noreferrer" title="Bilibili" aria-label="Bilibili"><i class="video icon"></i></a>
-        <a class="ui circular icon button" href="mailto:1323838356@qq.com" title="1323838356@qq.com" aria-label="发送邮件"><i class="mail icon"></i></a>
-        <a class="ui circular icon button" href="https://steamcommunity.com/profiles/76561199387088340/" target="_blank" rel="noreferrer" title="Steam" aria-label="Steam"><i class="steam icon"></i></a>
-      </div>
-      <h1>雪落星河，月见归途。</h1>
-      <p class="landing-intro">把喜欢的世界、跃迁的星海与未完的旋律，安放进一间可以慢慢停留的小站。</p>
-      <div class="landing-poem"><span>愿群星都在同一片夜里闪烁，</span><span>也愿每次登录都发现新的坐标。</span></div>
+    <div class="landing-vignette"></div><img class="landing-operator" th:src="@{/assets/arknights/kaltsit-e1-official.png}" alt="明日方舟凯尔希立绘">
+    <section class="landing-profile" aria-label="幻影的小站入口"><div class="landing-avatar"><img th:src="@{/assets/arknights/rhodes-island-official.png}" alt="罗德岛标识"></div><p class="landing-name">幻影</p>
+      <div class="landing-socials" aria-label="社交链接"><a class="ui circular icon button" href="https://github.com/onephantomcat" target="_blank" rel="noreferrer" title="GitHub"><i class="github icon"></i></a><button class="ui circular icon button qq-trigger" type="button" title="QQ：1323838356"><i class="qq icon"></i></button><button class="ui circular icon button wechat-trigger" type="button" title="微信：m96360426"><i class="weixin icon"></i></button><a class="ui circular icon button" href="https://space.bilibili.com/527498540?spm_id_from=333.1007.0.0" target="_blank" rel="noreferrer" title="Bilibili"><i class="video icon"></i></a><a class="ui circular icon button" href="mailto:1323838356@qq.com" title="发送邮件"><i class="mail icon"></i></a><a class="ui circular icon button" href="https://steamcommunity.com/profiles/76561199387088340/" target="_blank" rel="noreferrer" title="Steam"><i class="steam icon"></i></a></div>
+      <h1>雪落星河，月见归途。</h1><p class="landing-intro">把喜欢的世界、跃迁的星海与未完的旋律，安放进一间可以慢慢停留的小站。</p><div class="landing-poem"><span>愿群星都在同一片夜里闪烁，</span><span>也愿每次登录都发现新的坐标。</span></div>
+      <div class="landing-status"><span th:text="${#lists.size(recentPosts)} + ' 篇近期文章'">0 篇近期文章</span><span th:text="${trackCount} + ' 个官方歌单入口'">0 个歌单</span><span th:text="${#lists.size(links)} + ' 位友站'">0 位友站</span></div>
     </section>
-    <nav class="landing-menu" aria-label="站点导航">
-      <a th:href="@{/articles}"><i class="newspaper outline icon"></i>文章</a><a th:href="@{/archives}"><i class="clock outline icon"></i>归档</a><a th:href="@{/games}"><i class="gamepad icon"></i>游戏</a><a th:href="@{/music}"><i class="music icon"></i>音乐盒</a><a th:href="@{/guestbook}"><i class="book icon"></i>留言板</a><a th:href="@{/about}"><i class="info circle icon"></i>关于</a>
-    </nav>
+    <nav class="landing-menu" aria-label="站点导航"><a th:href="@{/articles}"><i class="newspaper outline icon"></i>文章</a><a th:href="@{/archives}"><i class="clock outline icon"></i>归档</a><a th:href="@{/games}"><i class="gamepad icon"></i>游戏</a><a th:href="@{/music}"><i class="music icon"></i>音乐盒</a><a th:href="@{/links}"><i class="linkify icon"></i>友链</a><a th:href="@{/photos}"><i class="images outline icon"></i>照片墙</a><a th:href="@{/guestbook}"><i class="book icon"></i>留言</a><a th:href="@{/about}"><i class="info circle icon"></i>关于</a></nav>
   </main>
   <div class="ui tiny modal qq-modal"><i class="close icon"></i><div class="header">QQ 联系</div><div class="content contact-content qq-contact"><i class="qq icon"></i><div><p>QQ 号</p><strong>1323838356</strong><span>请在 QQ 中搜索该号码并添加好友。</span></div></div><div class="actions"><button class="ui olive button qq-close">知道了</button></div></div>
   <div class="ui tiny modal wechat-modal"><i class="close icon"></i><div class="header">微信联系</div><div class="content contact-content wechat-contact"><i class="weixin icon"></i><div><p>微信号</p><strong>m96360426</strong><span>请在微信中搜索并添加好友。</span></div></div><div class="actions"><button class="ui olive button wechat-close">知道了</button></div></div>
-  <div th:replace="~{fragments/site :: effects}"></div>
-  <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/semantic-ui/2.2.4/semantic.min.js"></script><script>$(function(){$('.qq-trigger').on('click',function(){$('.qq-modal').modal('show')});$('.wechat-trigger').on('click',function(){$('.wechat-modal').modal('show')});$('.qq-close').on('click',function(){$('.qq-modal').modal('hide')});$('.wechat-close').on('click',function(){$('.wechat-modal').modal('hide')})});</script>
-</body>
-</html>
+  <div th:replace="~{fragments/site :: effects}"></div><script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/semantic-ui/2.2.4/semantic.min.js"></script><script>$(function(){$('.qq-trigger').on('click',function(){$('.qq-modal').modal('show')});$('.wechat-trigger').on('click',function(){$('.wechat-modal').modal('show')});$('.qq-close').on('click',function(){$('.qq-modal').modal('hide')});$('.wechat-close').on('click',function(){$('.wechat-modal').modal('hide')})});</script>
+</body></html>
