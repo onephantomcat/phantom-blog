@@ -19,9 +19,11 @@ public class CatalogController {
   @GetMapping("/admin/links") ApiResponse<List<LinkView>> allLinks() { return ApiResponse.ok(links.findAll().stream().map(LinkView::from).toList()); }
   @PostMapping("/admin/links") ApiResponse<LinkView> addLink(@Valid @RequestBody LinkRequest request) { return ApiResponse.ok(LinkView.from(links.save(link(request)))); }
   @PutMapping("/admin/links/{id}") ApiResponse<LinkView> editLink(@PathVariable long id, @Valid @RequestBody LinkRequest request) { var link = links.findById(id).orElseThrow(() -> new NoSuchElementException("友链不存在")); apply(link, request); return ApiResponse.ok(LinkView.from(links.save(link))); }
+  @DeleteMapping("/admin/links/{id}") ApiResponse<Void> deleteLink(@PathVariable long id) { if (!links.existsById(id)) throw new NoSuchElementException("友链不存在"); links.deleteById(id); return ApiResponse.ok(null); }
   @GetMapping("/admin/music") ApiResponse<List<TrackView>> allTracks() { return ApiResponse.ok(tracks.findAll().stream().map(TrackView::from).toList()); }
   @PostMapping("/admin/music") ApiResponse<TrackView> addTrack(@Valid @RequestBody TrackRequest request) { return ApiResponse.ok(TrackView.from(tracks.save(track(request)))); }
   @PutMapping("/admin/music/{id}") ApiResponse<TrackView> editTrack(@PathVariable long id, @Valid @RequestBody TrackRequest request) { var track = tracks.findById(id).orElseThrow(() -> new NoSuchElementException("曲目不存在")); apply(track, request); return ApiResponse.ok(TrackView.from(tracks.save(track))); }
+  @DeleteMapping("/admin/music/{id}") ApiResponse<Void> deleteTrack(@PathVariable long id) { if (!tracks.existsById(id)) throw new NoSuchElementException("曲目不存在"); tracks.deleteById(id); return ApiResponse.ok(null); }
   public record LinkRequest(@NotBlank @Size(max = 100) String name, @NotBlank @Size(max = 1000) String url, @Size(max = 1000) String avatarUrl, @Size(max = 300) String description, boolean enabled, int sortOrder) { }
   public record TrackRequest(@NotBlank @Size(max = 160) String title, @Size(max = 160) String artist, @Size(max = 1000) String coverUrl, @Size(max = 1000) String sourceUrl, boolean enabled, int sortOrder) { }
   public record LinkView(Long id, String name, String url, String avatarUrl, String description, boolean enabled, int sortOrder) { static LinkView from(FriendLink item) { return new LinkView(item.getId(), item.getName(), item.getUrl(), item.getAvatarUrl(), item.getDescription(), item.isEnabled(), item.getSortOrder()); } }
@@ -32,7 +34,10 @@ public class CatalogController {
   private void apply(MusicTrack item, TrackRequest request) { item.setTitle(request.title().trim()); item.setArtist(request.artist() == null ? "" : request.artist().trim()); item.setCoverUrl(empty(request.coverUrl())); item.setSourceUrl(empty(request.sourceUrl())); item.setEnabled(request.enabled()); item.setSortOrder(request.sortOrder()); }
   private String empty(String value) { return value == null || value.isBlank() ? null : value.trim(); }
   @Bean CommandLineRunner bootstrapCatalog() { return args -> {
-    if (links.count() == 0) { links.save(link(new LinkRequest("清风小栈 · GitHub", "https://github.com/lindaifeng/QingFengInn-blog", null, "Spring Boot 博客参考工程", true, 10))); links.save(link(new LinkRequest("清风小栈 · Gitee", "https://gitee.com/lindaifeng/QingFengInn-blog", null, "镜像与项目笔记", true, 20))); }
-    if (tracks.count() == 0) { tracks.save(track(new TrackRequest("HORIZON SIGNAL", "ARCAEA // archive playlist", null, null, true, 10))); tracks.save(track(new TrackRequest("EMPIRE AT DUSK", "STELLARIS // late-game radio", null, null, true, 20))); tracks.save(track(new TrackRequest("END SONG", "MINECRAFT // world archive", null, null, true, 30))); }
+    if (tracks.count() == 0) {
+      tracks.save(track(new TrackRequest("Minecraft - Volume Alpha", "C418 · Minecraft 原声", null, "https://open.spotify.com/album/1TtdtRpeNYliHviOnhWdL7", true, 10)));
+      tracks.save(track(new TrackRequest("Stellaris (Original Game Soundtrack)", "Andreas Waldetoft · Paradox Interactive", null, "https://open.spotify.com/album/3LOTQk9G9gEPLvnPI6A5C4", true, 20)));
+      tracks.save(track(new TrackRequest("Arcaea Sound Collection: Memories of Serenity", "Various Artists · lowiro", null, "https://open.spotify.com/album/1qooXE916QVKGxX8iJrpxN", true, 30)));
+    }
   }; }
 }

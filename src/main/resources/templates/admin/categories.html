@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+  <head th:replace="~{fragments/site :: head('分类管理 · 幻影的小站')}"></head>
+  <body class="admin-body">
+    <nav class="ui borderless menu admin-nav">
+      <div class="ui container">
+        <a class="header item" th:href="@{/admin/posts}"
+          >幻影的小站 <small>CONTENT MANAGER</small></a
+        ><a class="item" th:href="@{/admin/posts}"
+          ><i class="file alternate outline icon"></i>文章管理</a
+        ><a class="active item" th:href="@{/admin/categories}"
+          ><i class="folder icon"></i>分类管理</a
+        ><a class="item" th:href="@{/admin/tags}"
+          ><i class="tags icon"></i>标签管理</a
+        ><a class="item" th:href="@{/admin/links-page}"
+          ><i class="linkify icon"></i>友链管理</a
+        ><a class="item" th:href="@{/admin/music-page}"
+          ><i class="music icon"></i>音乐管理</a
+        ><a class="item" th:href="@{/admin/guestbook}"
+          ><i class="comments icon"></i>留言审核</a
+        >
+        <div class="right menu">
+          <span class="item" th:text="${username}">phantom</span
+          ><a class="item" th:href="@{/admin/logout}">退出</a>
+        </div>
+      </div>
+    </nav>
+    <main class="ui container admin-main">
+      <div class="admin-heading">
+        <div>
+          <p class="eyebrow">CATEGORIES</p>
+          <h1>分类管理</h1>
+        </div>
+        <button class="ui olive button" onclick="showModal()">
+          <i class="plus icon"></i>新建分类
+        </button>
+      </div>
+      <div
+        class="ui positive message"
+        th:if="${notice}"
+        th:text="${notice}"
+      ></div>
+      <div class="ui raised segment table-wrap">
+        <table class="ui very basic selectable table">
+          <thead>
+            <tr>
+              <th>名称</th>
+              <th>Slug</th>
+              <th>排序</th>
+              <th style="width: 160px">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="cat : ${categories}">
+              <td th:text="${cat.name}">分类名</td>
+              <td><code th:text="${cat.slug}">slug</code></td>
+              <td th:text="${cat.sortOrder}">0</td>
+              <td>
+                <button
+                  class="ui tiny basic olive button"
+                  onclick="editCat(this)"
+                  th:attr="data-id=${cat.id},data-name=${cat.name},data-slug=${cat.slug},data-sort=${cat.sortOrder}"
+                >
+                  <i class="edit icon"></i>编辑</button
+                ><button
+                  class="ui tiny basic red button"
+                  onclick="delCat(this)"
+                  th:attr="data-id=${cat.id},data-name=${cat.name}"
+                >
+                  <i class="trash icon"></i>删除
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="ui message" th:if="${#lists.isEmpty(categories)}">
+          还没有分类，点击右上角新建。
+        </div>
+      </div>
+    </main>
+    <div class="ui small modal" id="catModal">
+      <div class="header" id="catModalTitle">新建分类</div>
+      <div class="content">
+        <form class="ui form" id="catForm">
+          <input type="hidden" id="catId" />
+          <div class="field">
+            <label>名称</label
+            ><input
+              type="text"
+              id="catName"
+              maxlength="80"
+              required
+              placeholder="例如：游戏档案"
+            />
+          </div>
+          <div class="field">
+            <label>Slug</label
+            ><input
+              type="text"
+              id="catSlug"
+              maxlength="80"
+              required
+              placeholder="game-archive"
+              pattern="[a-z0-9-]+"
+            />
+          </div>
+          <div class="field">
+            <label>排序（越小越靠前）</label
+            ><input type="number" id="catSort" value="0" min="0" />
+          </div>
+        </form>
+      </div>
+      <div class="actions">
+        <button class="ui basic button" onclick="$('#catModal').modal('hide')">
+          取消</button
+        ><button class="ui olive button" onclick="saveCat()">保存</button>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/semantic-ui/2.2.4/semantic.min.js"></script>
+    <script>
+      function showModal() {
+        $("#catId").val("");
+        $("#catName").val("");
+        $("#catSlug").val("");
+        $("#catSort").val(0);
+        $("#catModalTitle").text("新建分类");
+        $("#catModal").modal("show");
+      }
+      function editCat(btn) {
+        var e = $(btn);
+        $("#catId").val(e.data("id"));
+        $("#catName").val(e.data("name"));
+        $("#catSlug").val(e.data("slug"));
+        $("#catSort").val(e.data("sort"));
+        $("#catModalTitle").text("编辑分类");
+        $("#catModal").modal("show");
+      }
+      function saveCat() {
+        var id = $("#catId").val(),
+          d = {
+            name: $("#catName").val().trim(),
+            slug: $("#catSlug").val().trim(),
+            sortOrder: parseInt($("#catSort").val()) || 0,
+          };
+        if (!d.name || !d.slug) {
+          alert("请填写完整");
+          return;
+        }
+        var url = id
+          ? "/api/v1/admin/categories/" + id
+          : "/api/v1/admin/categories";
+        $.ajax({
+          url: url,
+          method: id ? "PUT" : "POST",
+          contentType: "application/json",
+          data: JSON.stringify(d),
+          success: function () {
+            location.reload();
+          },
+          error: function (x) {
+            alert("操作失败：" + (x.responseJSON?.message || x.statusText));
+          },
+        });
+      }
+      function delCat(btn) {
+        var e = $(btn);
+        if (!confirm('确定要删除分类"' + e.data("name") + '"吗？')) return;
+        $.ajax({
+          url: "/api/v1/admin/categories/" + e.data("id"),
+          method: "DELETE",
+          success: function () {
+            location.reload();
+          },
+          error: function (x) {
+            alert("删除失败：" + (x.responseJSON?.message || x.statusText));
+          },
+        });
+      }
+    </script>
+  </body>
+</html>

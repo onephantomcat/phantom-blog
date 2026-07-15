@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import site.phantom.blog.catalog.FriendLinkRepository;
 import site.phantom.blog.catalog.MusicTrackRepository;
 import site.phantom.blog.interaction.GuestbookMessage;
 import site.phantom.blog.interaction.GuestbookRepository;
@@ -25,12 +24,12 @@ import site.phantom.blog.post.PostService;
 public class PublicSiteController {
   private final PostService posts;
   private final CategoryRepository categories;
-  private final FriendLinkRepository links;
   private final MusicTrackRepository tracks;
   private final GuestbookRepository messages;
+  private final MarkdownRenderer markdown;
 
-  public PublicSiteController(PostService posts, CategoryRepository categories, FriendLinkRepository links, MusicTrackRepository tracks, GuestbookRepository messages) {
-    this.posts = posts; this.categories = categories; this.links = links; this.tracks = tracks; this.messages = messages;
+  public PublicSiteController(PostService posts, CategoryRepository categories, MusicTrackRepository tracks, GuestbookRepository messages, MarkdownRenderer markdown) {
+    this.posts = posts; this.categories = categories; this.tracks = tracks; this.messages = messages; this.markdown = markdown;
   }
 
   @GetMapping("/")
@@ -43,7 +42,13 @@ public class PublicSiteController {
   }
 
   @GetMapping("/articles/{slug}")
-  String article(@PathVariable String slug, Model model) { common(model); model.addAttribute("post", posts.publicDetail(slug)); return "article"; }
+  String article(@PathVariable String slug, Model model) {
+    common(model);
+    var post = posts.publicDetail(slug);
+    model.addAttribute("post", post);
+    model.addAttribute("contentHtml", markdown.render(post.contentMd()));
+    return "article";
+  }
 
   @GetMapping("/archives")
   String archives(Model model) { common(model); model.addAttribute("posts", posts.publicList(1, 100, null, null, null).items()); return "archives"; }
@@ -70,6 +75,5 @@ public class PublicSiteController {
   private void common(Model model) {
     List<PostDtos.PostView> recent = posts.publicList(1, 5, null, null, null).items();
     model.addAttribute("categories", categories.findAll()); model.addAttribute("recentPosts", recent);
-    model.addAttribute("links", links.findByEnabledTrueOrderBySortOrderAscIdAsc());
   }
 }

@@ -28,6 +28,13 @@ public class PostService {
     var result = posts.findAll(PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "updatedAt")));
     return new PostDtos.PageEnvelope<>(result.getContent().stream().map(PostDtos.PostView::from).toList(), page, size, result.getTotalElements(), result.getTotalPages());
   }
+  @Transactional(readOnly = true)
+  public PostDtos.PageEnvelope<PostDtos.PostView> adminList(int page, int size, String q, String category, String status) {
+    var result = posts.findAll(adminSpec(q, category, status), PageRequest.of(page - 1, size, Sort.by(Sort.Direction.DESC, "updatedAt")));
+    return new PostDtos.PageEnvelope<>(result.getContent().stream().map(PostDtos.PostView::from).toList(), page, size, result.getTotalElements(), result.getTotalPages());
+  }
+  @Transactional(readOnly = true)
+  public PostDtos.PostView adminDetail(long id) { return PostDtos.PostView.from(posts.findById(id).orElseThrow(() -> new NoSuchElementException("文章不存在"))); }
   @Transactional
   public PostDtos.PostView create(PostDtos.PostRequest request) {
     if (posts.existsBySlug(request.slug())) throw new IllegalArgumentException("slug 已被使用");
@@ -45,6 +52,13 @@ public class PostService {
     if (q != null && !q.isBlank()) { String like = "%" + q.trim().toLowerCase(Locale.ROOT) + "%"; predicates.add(cb.or(cb.like(cb.lower(root.get("title")), like), cb.like(cb.lower(root.get("summary")), like))); }
     if (category != null && !category.isBlank()) predicates.add(cb.equal(root.join("category").get("slug"), category));
     if (tag != null && !tag.isBlank()) { query.distinct(true); predicates.add(cb.equal(root.join("tags").get("slug"), tag)); }
+    return cb.and(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
+  }; }
+  private Specification<Post> adminSpec(String q, String category, String status) { return (root, query, cb) -> {
+    var predicates = new java.util.ArrayList<jakarta.persistence.criteria.Predicate>();
+    if (q != null && !q.isBlank()) { String like = "%" + q.trim().toLowerCase(Locale.ROOT) + "%"; predicates.add(cb.or(cb.like(cb.lower(root.get("title")), like), cb.like(cb.lower(root.get("summary")), like))); }
+    if (category != null && !category.isBlank()) predicates.add(cb.equal(root.join("category").get("slug"), category));
+    if (status != null && !status.isBlank()) { try { predicates.add(cb.equal(root.get("status"), PostStatus.valueOf(status.toUpperCase()))); } catch (IllegalArgumentException ignored) { } }
     return cb.and(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
   }; }
   private void apply(Post post, PostDtos.PostRequest request) {
