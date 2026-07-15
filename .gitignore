@@ -1,0 +1,22 @@
+# 敏感配置
+.env
+
+# Maven 编译产物
+target/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java
+*.class
+*.jar
+*.war
+
+# 日志
+*.log

@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/site :: head('幻影的小站 · 个人游戏档案')}"></head>
+<body id="top"><nav th:replace="~{fragments/site :: nav('articles')}"></nav>
+<main class="ui container site-main">
+  <section class="hero-panel">
+    <div class="hero-copy"><p class="eyebrow">WELCOME TO PHANTOM'S CORNER</p><h1>把喜欢的世界，<em>慢慢写下来。</em></h1><p>这里收纳群星、方块、音符与罗德岛的行动记录；也是一间可以慢下来阅读的个人博客。</p><a class="ui olive button" href="#articles">开始阅读 <i class="arrow down icon"></i></a></div>
+    <div class="hero-art"><img th:src="@{/assets/arknights/kaltsit-e1-official.png}" src="/assets/arknights/kaltsit-e1-official.png" alt="明日方舟凯尔希立绘"><div class="hero-mark"><i class="crosshairs icon"></i><span>PHANTOM<br>ARCHIVE</span></div></div>
+  </section>
+  <div class="ui stackable grid content-grid" id="articles"><section class="eleven wide column">
+    <div class="section-heading"><h2>最新文章</h2><span>ARTICLE ARCHIVE</span></div>
+    <form class="ui form filter-form" method="get" th:action="@{/}"><div class="fields"><div class="ten wide field"><input name="q" th:value="${query}" placeholder="搜索文章标题或摘要"></div><div class="four wide field"><select class="ui dropdown" name="category"><option value="">全部分类</option><option th:each="category : ${categories}" th:value="${category.slug}" th:text="${category.name}" th:selected="${selectedCategory == category.slug}"></option></select></div><div class="two wide field"><button class="ui fluid olive button">搜索</button></div></div></form>
+    <article class="ui raised segment post-item" th:each="post : ${posts}"><div class="post-calendar"><b th:text="${post.publishedAt == null ? '--' : #temporals.format(post.publishedAt, 'dd')}">15</b><span th:text="${post.publishedAt == null ? '草稿' : #temporals.format(post.publishedAt, 'yyyy.MM')}">2026.07</span></div><div class="post-copy"><div class="post-labels"><span class="ui tiny olive label" th:text="${post.category ?: '未分类'}">游戏档案</span><span th:each="tag : ${post.tags}" class="ui tiny basic label" th:text="${tag}">Stellaris</span></div><h2><a th:href="@{/articles/{slug}(slug=${post.slug})}" th:text="${post.title}">一座新的观测站</a></h2><p th:text="${post.summary}">文章摘要</p><a class="read-link" th:href="@{/articles/{slug}(slug=${post.slug})}">阅读全文 <i class="arrow right icon"></i></a></div></article>
+    <div class="ui message" th:if="${#lists.isEmpty(posts)}">还没有匹配的文章，换一个关键词试试。</div>
+  </section><aside class="five wide column">
+    <section class="ui segment profile-panel"><div class="profile-monogram">P</div><h2>幻影</h2><p>游戏、音乐与日常的私人收藏夹。欢迎来这里坐一会儿。</p><div><span class="ui mini label">#Stellaris</span><span class="ui mini label">#Minecraft</span><span class="ui mini label">#Arcaea</span></div></section>
+    <section class="ui segment sidebar-panel"><h3><i class="bookmark outline icon"></i>最近更新</h3><a th:each="post : ${recentPosts}" th:href="@{/articles/{slug}(slug=${post.slug})}" th:text="${post.title}">文章标题</a></section>
+    <section class="ui segment sidebar-panel"><h3><i class="linkify icon"></i>友人帐</h3><a th:each="link : ${links}" th:href="${link.url}" target="_blank" rel="noreferrer" th:text="${link.name}">友链</a></section>
+  </aside></div>
+</main><footer th:replace="~{fragments/site :: footer}"></footer><script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js"></script><script src="https://cdn.jsdelivr.net/semantic-ui/2.2.4/semantic.min.js"></script><script>$('.ui.dropdown').dropdown();</script></body></html>
