@@ -25,5 +25,10 @@
   <div class="right menu"><a class="item" th:href="@{/admin}"><i class="lock icon"></i>管理</a></div>
 </div></nav>
 <footer th:fragment="footer" class="site-footer"><div class="ui container"><div><b>幻影的小站</b><span>记录游戏、音乐与值得重看的时刻。</span></div><a href="#top">回到顶部 <i class="arrow up icon"></i></a></div><div th:replace="~{fragments/site :: effects}"></div></footer>
-<div th:fragment="effects" class="site-effects"><div class="snow-container" aria-hidden="true"></div><script th:src="@{/js/snowfall.js}" src="/js/snowfall.js" defer></script></div>
+<div th:fragment="effects" class="site-effects">
+  <div class="snow-container" aria-hidden="true"></div>
+  <script th:src="@{/js/snowfall.js}" src="/js/snowfall.js" defer></script>
+  <script src="https://fastly.jsdelivr.net/npm/live2d-widgets@1.0.1/dist/autoload.js" defer></script>
+  <script th:src="@{/js/phantom-live2d.js}" src="/js/phantom-live2d.js" defer></script>
+</div>
 </body></html>
